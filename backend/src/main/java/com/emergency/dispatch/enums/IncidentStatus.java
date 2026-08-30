@@ -1,0 +1,17 @@
+package com.emergency.dispatch.enums;
+
+public enum IncidentStatus {
+    REPORTED,
+    ASSIGNED,
+    DRIVER_ACCEPTED,
+    EN_ROUTE_TO_SCENE,
+    ARRIVED_AT_SCENE,
+    PATIENT_PICKED_UP,
+    EN_ROUTE_TO_HOSPITAL,
+    ARRIVED_AT_HOSPITAL,
+    PATIENT_HANDED_OVER,
+    COMPLETED,
+    CANCELLED,
+    REJECTED,
+    REASSIGNED
+}

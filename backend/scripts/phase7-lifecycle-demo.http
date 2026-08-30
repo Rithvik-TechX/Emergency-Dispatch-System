@@ -1,0 +1,155 @@
+# Phase 7 — Full Incident Lifecycle API Demo
+# Run with REST Client (VS Code) or adapt to curl.
+# Prerequisites: backend on http://localhost:8080, PostgreSQL seeded via DataInitializer.
+
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### 1. Dispatcher login
+# @name dispatcherLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "dispatcher",
+  "password": "dispatch123"
+}
+
+@dispatcherToken = {{dispatcherLogin.response.body.token}}
+
+### 2. Create incident
+# @name createIncident
+POST {{baseUrl}}/api/incidents
+Authorization: Bearer {{dispatcherToken}}
+Content-Type: {{contentType}}
+
+{
+  "description": "Chest pain at Connaught Place",
+  "callerName": "Bystander",
+  "callerPhone": "+91-9876543210",
+  "latitude": 28.6315,
+  "longitude": 77.2167,
+  "requiredCapabilityId": 1
+}
+
+@incidentId = {{createIncident.response.body.id}}
+
+### 3. Assign recommended ambulance
+POST {{baseUrl}}/api/incidents/{{incidentId}}/assign
+Authorization: Bearer {{dispatcherToken}}
+Content-Type: {{contentType}}
+
+{}
+
+### 4. Select destination hospital
+PATCH {{baseUrl}}/api/incidents/{{incidentId}}/hospital
+Authorization: Bearer {{dispatcherToken}}
+Content-Type: {{contentType}}
+
+{
+  "hospitalId": 1
+}
+
+### 5. Notify hospital (optional re-notify)
+POST {{baseUrl}}/api/incidents/{{incidentId}}/notify-hospital
+Authorization: Bearer {{dispatcherToken}}
+
+### --- Driver workflow ---
+
+### 6. Driver login
+# @name driverLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "driver1",
+  "password": "driver123"
+}
+
+@driverToken = {{driverLogin.response.body.token}}
+
+### 7. Get current assignment
+# @name currentAssignment
+GET {{baseUrl}}/api/driver/assignments/current
+Authorization: Bearer {{driverToken}}
+
+@assignmentId = {{currentAssignment.response.body.id}}
+
+### 8. Accept assignment
+POST {{baseUrl}}/api/driver/assignments/{{assignmentId}}/accept
+Authorization: Bearer {{driverToken}}
+
+### 9. En route to scene
+PATCH {{baseUrl}}/api/driver/assignments/{{assignmentId}}/incident-status
+Authorization: Bearer {{driverToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "EN_ROUTE_TO_SCENE"
+}
+
+### 10. Arrived at scene
+PATCH {{baseUrl}}/api/driver/assignments/{{assignmentId}}/incident-status
+Authorization: Bearer {{driverToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "ARRIVED_AT_SCENE"
+}
+
+### 11. Patient picked up
+PATCH {{baseUrl}}/api/driver/assignments/{{assignmentId}}/incident-status
+Authorization: Bearer {{driverToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "PATIENT_PICKED_UP"
+}
+
+### 12. En route to hospital (requires hospital assigned in step 4)
+PATCH {{baseUrl}}/api/driver/assignments/{{assignmentId}}/incident-status
+Authorization: Bearer {{driverToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "EN_ROUTE_TO_HOSPITAL"
+}
+
+### 13. Arrived at hospital
+PATCH {{baseUrl}}/api/driver/assignments/{{assignmentId}}/incident-status
+Authorization: Bearer {{driverToken}}
+Content-Type: {{contentType}}
+
+{
+  "status": "ARRIVED_AT_HOSPITAL"
+}
+
+### --- Hospital workflow ---
+
+### 14. Hospital staff login
+# @name hospitalLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "hospital1",
+  "password": "hospital123"
+}
+
+@hospitalToken = {{hospitalLogin.response.body.token}}
+
+### 15. View incoming incidents
+GET {{baseUrl}}/api/hospital-staff/me/incidents
+Authorization: Bearer {{hospitalToken}}
+
+### 16. Accept incoming patient
+POST {{baseUrl}}/api/hospital-staff/incidents/{{incidentId}}/accept
+Authorization: Bearer {{hospitalToken}}
+
+### 17. Confirm handover (→ PATIENT_HANDED_OVER → COMPLETED)
+POST {{baseUrl}}/api/hospital-staff/incidents/{{incidentId}}/handover
+Authorization: Bearer {{hospitalToken}}
+
+### 18. Verify final incident state
+GET {{baseUrl}}/api/incidents/{{incidentId}}
+Authorization: Bearer {{dispatcherToken}}

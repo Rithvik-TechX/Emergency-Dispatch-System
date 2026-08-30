@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: emergency-dispatch
+  datasource:
+    url: jdbc:postgresql://localhost:5432/emergency_dispatch
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.emergency.dispatch: INFO
+
+app:
+  jwt:
+    secret: emergency-dispatch-demo-secret-key-change-in-production-must-be-256-bits
+    expiration-ms: 86400000
