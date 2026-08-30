@@ -12,6 +12,7 @@ This document explains the key technical decisions in the prototype and provides
 - **Why `IncidentStatusHistory`?** Every status change is auditable — who changed it, when, and why. Critical for dispatch accountability in interviews.
 - **User linkage:** Drivers link to an `Ambulance`; hospital staff link to a `Hospital`. This enables row-level scoping without complex permission tables.
 
+
 ### Dispatch algorithm (Phase 3)
 1. Filter ambulances where `status = AVAILABLE`
 2. Filter by required capability (e.g. ALS, ICU)
